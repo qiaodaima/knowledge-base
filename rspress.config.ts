@@ -5,8 +5,8 @@ export default defineConfig({
   llms: false,
   webMcp: false,
   lang: 'zh',
-  title: '拾页',
-  description: '面试复习笔记与源码',
+  title: '拾页 · 个人知识库',
+  description: '学习笔记、实践记录与源码',
   icon: '/ocean.svg',
   themeConfig: {
     fallbackHeadingTitle: false,
