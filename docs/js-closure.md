@@ -1,23 +1,45 @@
 ---
-description: 闭包一定要 return 内部函数吗？函数执行完后变量没回收，就算内存泄漏吗？
+description: 从作用域、词法作用域到生命周期与内存管理，直观理解 JavaScript 闭包。
 ---
 
-# JavaScript 闭包到底靠什么留住局部变量？
+# 什么是闭包
 
-闭包的本质，是函数在定义时就绑定了它所处的外层作用域，因此即便代码之后离开原来的作用域，这个函数依然能读写当时的外层局部变量。它确实能把状态藏在局部、避免全局变量互相污染，但形成闭包并不要求把内部函数 `return` 出去，闭包本身也不等于内存泄漏。
+闭包是指：**一个函数和它定义时所处的外层作用域绑定在一起**，即使外层作用域已经执行结束，这个函数依然能访问当时的局部变量。
 
-## 作用域不止全局和函数两种
+它最常见的价值有两个：把私有状态藏在局部、避免污染全局变量，同时让这些局部变量在需要时继续保留。
 
-使用 `var` 时（也是 ES5 的常见写法），JavaScript 的作用域主要按全局作用域和函数作用域划分（另有个别例外，比如 `catch` 的错误参数只在对应块内可见）。写在函数外的全局变量处处可见，但数量多了容易命名冲突，也会在程序运行期间一直保持存活；写在函数里的局部变量外部无法直接访问，等函数执行完毕、执行上下文出栈后，那些不能再从运行中的根对象访问到（即**不可达**）的局部变量才具备被垃圾回收清理的条件。
+## 1. 先看清 JavaScript 的三种作用域
 
-ES6 引入 `let` 和 `const` 后，语句块 `{}` 里的 `let` 和 `const` 声明多出了第三种**块级作用域**（同一语句块里的 `var` 仍属于外层作用域，对象字面量的花括号也不会创建作用域）。只要内部函数引用了外层变量，不管这个变量声明在外层函数里，还是声明在块级作用域里，都能形成闭包。
+在 ES6+ 中，JavaScript 的作用域主要分为 3 种：
 
-`counter.js` 是最常见的返回函数写法。每次调用 `createCounter()` 都会新建一份独立的 `count`，外部无法直接改它，只能通过返回的函数递增。两个计数器各自维护自己的状态，也没有向全局暴露变量。在 Node.js 22.23.5 下运行该文件，三次输出依次为 `1`、`2`、`11`。
+- **全局作用域**：在最外层声明的变量，全局都能访问；但如果全局变量过多，一方面容易互相覆盖造成全局污染，另一方面会一直常驻内存。
+- **函数作用域**：在函数内部声明的变量，外部无法直接访问；普通函数执行完毕、执行上下文出栈后，没有被引用的局部变量会被垃圾回收机制（GC）清理。
+- **块级作用域**：使用 `let` / `const` 在 `{}` 内声明的变量，只在当前代码块内生效，同样可以和函数配合形成闭包。
 
-```js filename="counter.js"
-// 返回闭包：用局部变量隔离状态，避免污染全局作用域
-function createCounter(initialValue = 0) {
-  let count = initialValue
+```js
+function demo() {
+  const local = '函数内可见'
+
+  if (true) {
+    const block = '仅在 if 块内可见'
+    console.log(local, block) // 函数内可见 仅在 if 块内可见
+  }
+
+  // console.log(block) // ReferenceError: block is not defined
+}
+
+demo()
+```
+
+## 2. 闭包是怎么工作的
+
+核心原因是 JavaScript 采用**词法作用域**（静态作用域）：函数能访问哪些外层变量，在它被**定义**的那一刻就已经决定了，而不是看它在哪里被调用。
+
+最经典的写法是在父函数里声明局部变量，再把内部函数 `return` 出去。父函数执行完后，只要返回的函数还在被引用，它用到的局部变量就会保留下来：
+
+```js
+function createCounter() {
+  let count = 0
 
   return function increment() {
     count += 1
@@ -25,69 +47,50 @@ function createCounter(initialValue = 0) {
   }
 }
 
-let firstCounter = createCounter()
-const secondCounter = createCounter(10)
+const counterA = createCounter()
+const counterB = createCounter()
 
-console.log(firstCounter()) // 1
-console.log(firstCounter()) // 2
-console.log(secondCounter()) // 11
-
-// 不再需要时解除这条引用路径，相关环境失去可达引用后才具备回收条件
-firstCounter = null
+console.log(counterA()) // 1
+console.log(counterA()) // 2
+console.log(counterB()) // 1（每次调用都会创建独立的状态，互不干扰）
 ```
 
-## 不写 return 也会形成闭包
+这里 `count` 没有暴露到全局，避免了全局污染，外部也只能通过 `increment` 间接读写它。
 
-在函数里定义新函数再 `return`，只是观察闭包最常见的一种形态。按 [MDN 对闭包的定义](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Closures)，闭包是函数与它捆绑的周边状态（即**词法环境**）的组合。只要内部函数引用了外层作用域的变量，在函数创建时就已经和外层词法环境绑定形成闭包，哪怕它只在外层函数返回前被调用也一样；把它 `return` 出去、赋给外部变量或作为异步回调，则是让这个闭包在离开原作用域后继续存活。
+## 3. 形成闭包不一定非要 `return`
 
-背后起作用的规则是：函数能访问哪些外层变量，在它被**定义**的那一刻就已经定死，和之后在哪里调用无关。这种按代码书写位置决定作用域的规则叫**词法作用域**（静态作用域）。下面这段代码里，`read` 在 `createReader` 外部调用，调用处能看到外层的 `label`，但它取到的仍是定义时所在函数里的 `label`（Node.js 22.23.5 实测输出 `createReader 内部`）：
+`return` 只是最常见的形式。只要**内部函数引用了外层作用域的变量**，闭包就已经成立；如果这个函数被外部保留下来（比如赋给外部变量、传给 `setTimeout` 或事件监听），外层变量就会跟着继续存活：
 
 ```js
-const label = '外层作用域'
-
-function createReader() {
-  const label = 'createReader 内部'
-
-  return function read() {
-    return label
-  }
-}
-
-const read = createReader()
-console.log(read()) // createReader 内部
-```
-
-因此，把内部函数赋给外部变量、传给 `setTimeout`，或者注册为事件监听回调，都不用写 `return` 就能在离开原作用域后继续使用闭包。运行 `no-return.js`（Node.js 22.23.5 实测），离开块级作用域后调用 `readToken()` 会输出 `session-a`，定时回调触发时也能继续读取早已返回的 `scheduleReminder` 里的 `message`。
-
-```js filename="no-return.js"
-let readToken
-
-// 块级作用域同样能形成闭包，不必通过 return 暴露内部函数
+// 方式一：块级作用域 + 赋值给外部变量
+let getToken
 {
   const token = 'session-a'
-
-  readToken = function getToken() {
-    return token
-  }
+  getToken = () => token
 }
+console.log(getToken()) // session-a
 
-// 离开块级作用域后，外部仍能通过函数访问 token，但无法直接读取它
-console.log(readToken()) // session-a
-
-function scheduleReminder(message, delayMs) {
-  // 回调在定义时捕获外层参数，函数返回后依然可用
+// 方式二：作为回调传给异步任务（如 setTimeout、DOM 事件监听、Promise）
+function scheduleLog(message) {
   setTimeout(() => {
     console.log(message)
-  }, delayMs)
+  }, 50)
 }
 
-scheduleReminder('定时回调触发时仍可访问外层参数', 50)
+scheduleLog('父函数早已返回，回调仍能读取 message')
 ```
 
-## 没被立刻回收，不等于内存泄漏
+## 4. 闭包与内存泄漏的关系
 
-普通函数执行完毕、执行上下文出栈后，原本只在栈帧中引用的局部变量如果不再可达，就具备了垃圾回收条件；说成“函数本身被释放时才释放变量”不够准确。形成闭包后，内部函数继续持有相关外层词法环境的引用，只要这个内部函数依然可达，它用到的外层变量就不会在父函数返回后立刻被清理。
+- **闭包本身不是内存泄漏**：它的本质是**延长了被引用局部变量的生命周期**，这是正常特性。
+- **什么时候会造成内存泄漏**：当你业务上**不再需要**这份数据时，却依然保留着对内部函数的引用（例如一直挂在全局变量上，或忘记移除挂在 `window` 上的事件监听），导致本该释放的内存一直占着无法回收。
+- **如何释放**：及时解除不再需要的引用，一旦相关对象不再可达，垃圾回收机制就能正常清理。
 
-这只是**延长了变量的生命周期**，属于闭包的正常能力，本身不构成内存泄漏。真正造成内存泄漏的情况，是业务上已经不再需要这份状态，却仍有存活的对象抓着内部函数不放，例如一直挂在全局对象上，或者组件卸载后，仍然存活的 `window` 等目标还留着事件监听回调，回调又引用着组件状态，导致本该清理的内存长期保持可达、无法回收。
+```js
+// 沿用上面的 createCounter
+let counter = createCounter()
+console.log(counter()) // 1
 
-只要及时断开这些不再需要的引用路径，例如在 `counter.js` 末尾把 `firstCounter` 置为 `null`，或在组件卸载时解绑仍在存活目标上的事件监听，相关闭包环境一旦不再可达，垃圾回收机制就可以在后续回收时清理它（具体时机由引擎决定）。
+// 用完后解除引用，对应的 count 就会进入可回收状态
+counter = null
+```
