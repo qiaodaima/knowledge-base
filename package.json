@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "rspress dev --host 127.0.0.1",
-    "build": "rspress build",
+    "build": "rspress build && node scripts/check-public-build.mjs",
     "preview": "rspress preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "check": "pnpm test && pnpm typecheck && pnpm build",

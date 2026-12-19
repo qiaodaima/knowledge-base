@@ -1,6 +1,10 @@
 import { defineConfig } from '@rspress/core'
 
+const publishing = process.env.PUBLISH_PAGES === 'true'
+
 export default defineConfig({
+  base: publishing ? '/knowledge-base/' : '/',
+  siteOrigin: publishing ? 'https://qiaodaima.github.io' : undefined,
   root: 'docs',
   llms: false,
   webMcp: false,

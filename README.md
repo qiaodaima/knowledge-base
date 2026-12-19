@@ -2,6 +2,10 @@
 
 用来记录学习笔记、读书摘记、实践经验和源码。网站使用 Rspress 和 Ocean 海盐蓝主题。首页只显示已有笔记和本机收藏。知识分类来自实际文件路径，可以先写一篇，再按需要分目录。
 
+**[在线阅读拾页](https://qiaodaima.github.io/knowledge-base/)** · [查看发布状态](https://github.com/qiaodaima/knowledge-base/actions/workflows/pages.yml)
+
+仓库与网站均公开。分支和 PR 在合并前也能被访问。不要推送聊天原文、个人信息或未授权的代码。只有合入 `main` 的内容才会由 GitHub Actions 自动构建并更新网站。
+
 ## 仓库目录
 
 | 路径 | 用途 | 什么时候改 |
@@ -10,7 +14,7 @@
 | [docs/public/](docs/public/) | 原样复制到站点的静态文件，包括网站标识 | 添加确有解释价值的配图或公共资源时 |
 | [theme/](theme/) | Ocean 界面。Library 负责导航和首页，Reader 负责正文与源码，ocean.css 管理样式 | 调整阅读体验时 |
 | [guidelines/](guidelines/) | 按任务拆分的协作细则，不进入网站搜索 | 调整写作、插图、审阅或展示规则时 |
-| [scripts/](scripts/) | 分支与提交检查脚本及测试 | 修改检查逻辑时，同时更新测试 |
+| [scripts/](scripts/) | 分支、提交和发布文件检查脚本及测试 | 修改检查逻辑时，同时更新测试 |
 | [.githooks/](.githooks/) | 本地提交和推送前执行的 Git 钩子 | 修改本机拦截规则时 |
 | [.github/](.github/) | GitHub 协作配置和 PR 审阅模板 | 调整审阅清单时 |
 | [.github/workflows/](.github/workflows/) | GitHub Actions 工作流 | 调整自动检查或发布流程时 |
@@ -29,7 +33,7 @@ pnpm hooks:install
 pnpm dev
 ```
 
-浏览器打开终端打印的本机地址。`pnpm check` 会运行分支规则测试、类型检查和静态构建。`pnpm preview` 可以预览构建结果。站点没有账号系统，构建目录和搜索索引也包含笔记内容，请勿直接发布到公网。
+浏览器打开终端打印的本机地址。`pnpm check` 会运行分支规则测试、类型检查和静态构建。`pnpm preview` 可以预览构建结果。如需模拟线上子路径，执行 `PUBLISH_PAGES=true pnpm build` 后运行 `pnpm preview`。
 
 ## 记录新知识
 
