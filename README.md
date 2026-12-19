@@ -1,6 +1,23 @@
-# 拾页 · 面试知识库
+# 拾页 · 个人知识库
 
-基于 Rspress 的私人复习站，采用 Ocean 海盐蓝主题。首页只显示已有笔记和本机收藏。知识分类来自实际文件路径，可以先写一篇，再按需要分目录。
+用来记录学习笔记、读书摘记、实践经验和源码。网站使用 Rspress 和 Ocean 海盐蓝主题。首页只显示已有笔记和本机收藏。知识分类来自实际文件路径，可以先写一篇，再按需要分目录。
+
+## 仓库目录
+
+| 路径 | 用途 | 什么时候改 |
+| --- | --- | --- |
+| [docs/](docs/) | 网站读取的笔记和示例。首页入口是 `index.md` | 记录新知识时在这里创建 Markdown 文件，按需增加子目录 |
+| [docs/public/](docs/public/) | 原样复制到站点的静态文件，包括网站标识 | 添加确有解释价值的配图或公共资源时 |
+| [theme/](theme/) | Ocean 界面。Library 负责导航和首页，Reader 负责正文与源码，ocean.css 管理样式 | 调整阅读体验时 |
+| [guidelines/](guidelines/) | 按任务拆分的协作细则，不进入网站搜索 | 调整写作、插图、审阅或展示规则时 |
+| [scripts/](scripts/) | 分支与提交检查脚本及测试 | 修改检查逻辑时，同时更新测试 |
+| [.githooks/](.githooks/) | 本地提交和推送前执行的 Git 钩子 | 修改本机拦截规则时 |
+| [.github/](.github/) | GitHub 协作配置和 PR 审阅模板 | 调整审阅清单时 |
+| [.github/workflows/](.github/workflows/) | GitHub Actions 工作流 | 调整自动检查或发布流程时 |
+
+根目录的 [AGENTS.md](AGENTS.md) 是 AI 协作入口。[rspress.config.ts](rspress.config.ts) 控制站点标题、地址和构建选项。[package.json](package.json) 定义命令和依赖，`pnpm-lock.yaml` 固定依赖版本。`.nvmrc` 指定 Node.js 版本，`tsconfig.json` 配置类型检查，`.gitignore` 排除本地文件。
+
+本地生成的 `node_modules/` 存放依赖，`doc_build/` 存放构建结果，`.rspress/` 和 `.rspack-cache/` 用于缓存。它们都无需手工修改或提交。
 
 ## 本地阅读
 
