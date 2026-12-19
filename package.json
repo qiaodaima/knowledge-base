@@ -1,0 +1,30 @@
+{
+  "name": "knowledge-base",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.10.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "rspress dev --host 127.0.0.1",
+    "build": "rspress build",
+    "preview": "rspress preview --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "check": "pnpm test && pnpm typecheck && pnpm build",
+    "hooks:install": "git config --local core.hooksPath .githooks",
+    "test": "node --test scripts/policy.test.mjs"
+  },
+  "dependencies": {
+    "@rspress/core": "2.2.0",
+    "lucide-react": "1.94.0",
+    "react": "19",
+    "react-dom": "19"
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "typescript": "5.9.3"
+  }
+}
