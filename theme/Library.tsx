@@ -1,4 +1,4 @@
-import { ThemeContext, usePage, usePages } from '@rspress/core/runtime'
+import { ThemeContext, usePage, usePages, withBase } from '@rspress/core/runtime'
 import { copyToClipboard, Link, Search, type SearchButtonProps } from '@rspress/core/theme-original'
 import {
   ArrowRight,
@@ -227,7 +227,7 @@ export function Nav() {
     <header className="ocean-header">
       <nav aria-label="主导航">
         <Link className="brand" href="/">
-          <img src="/ocean.svg" alt="" width="31" height="33" />
+          <img src={withBase('/ocean.svg')} alt="" width="31" height="33" />
           拾页
         </Link>
         <Drawer />
@@ -281,7 +281,7 @@ function ReviewFlow() {
 }
 
 const prompt =
-  '按根目录 AGENTS.md 把这段对话整理成面试笔记。先新建独立分支，查重、核实示例，调用 Antigravity 润色正文，复核后提交 PR，等我审阅。'
+  '按根目录 AGENTS.md 把这段对话整理成学习笔记。先新建独立分支，查重、核实示例，调用 Antigravity 润色正文，复核后提交 PR，等我审阅。'
 
 function FirstNote() {
   const [copied, setCopied] = useState<boolean>()
@@ -326,8 +326,8 @@ export function HomeLayout() {
     <main className="ocean home">
       <div className="hero">
         <div>
-          <h1>面试笔记</h1>
-          <p>把学习时的疑问、思路和源码放在一起，方便下次复习。</p>
+          <h1>个人知识库</h1>
+          <p>记下读过的书、写过的代码，还有那些终于想明白的问题。</p>
         </div>
         <ReviewFlow />
       </div>
