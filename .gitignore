@@ -1,0 +1,12 @@
+node_modules/
+doc_build/
+.rspress/
+.rspack-cache/
+dist/
+*.tsbuildinfo
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+.local/

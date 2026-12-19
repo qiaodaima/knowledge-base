@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+while read -r local_ref local_oid remote_ref remote_oid; do
+  if [ "$remote_ref" = refs/heads/main ]; then
+    echo "禁止直接推送到 main。请推送任务分支，再发起 PR 审阅。" >&2
+    exit 1
+  fi
+done
